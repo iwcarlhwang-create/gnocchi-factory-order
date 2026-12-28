@@ -85,8 +85,10 @@
   function badge(status, label) {
     return '<span class="badge badge-' + esc(status) + '">' + esc(label || status) + '</span>';
   }
+  const SHIP_LABEL = { '직접': '직접 배송', '퀵': '퀵서비스', '고속버스': '고속버스' };
   function trackingHtml(o) {
-    if (o.shipMethod === '직접') return '직접 배송';
+    // 송장은 택배만 — 나머지는 방식 이름만 보여준다
+    if (o.shipMethod && o.shipMethod !== '택배') return esc(SHIP_LABEL[o.shipMethod] || o.shipMethod);
     if (!o.trackingNo) return '';
     return esc(COURIER_NAME + ' ' + o.trackingNo) +
       '<a class="track-link" href="' + TRACKING_URL + encodeURIComponent(o.trackingNo) + '" target="_blank" rel="noopener">배송조회</a>';

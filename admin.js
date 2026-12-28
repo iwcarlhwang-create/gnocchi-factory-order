@@ -4,6 +4,8 @@
   // 관리자(사장님) 화면 — 접수 → [주문확인] → 확인 → [발송완료] → 발송완료
   // 공용 함수는 app.js의 window.GF 사용.
   const G = window.GF;
+  // src/config.js APP_SHIP_METHODS와 같은 순서 — 마스터 주문입력 G열 검증 목록과도 같다
+  const SHIP_METHODS = ['택배', '직접', '퀵', '고속버스'];
   const $ = function (id) { return document.getElementById(id); };
 
   let status = '접수';
@@ -98,7 +100,7 @@
         '<div class="row" data-box="date" hidden>' +
           '<div><label>예상 배송일</label><input type="date" data-field="shipDate" value="' + esc(ship) + '"></div>' +
           '<div><label>배송방식</label><select data-field="shipMethod">' +
-            ['택배', '직접'].map(function (m) {
+            SHIP_METHODS.map(function (m) {
               return '<option' + (m === method ? ' selected' : '') + '>' + m + '</option>';
             }).join('') +
           '</select></div>' +
@@ -110,8 +112,10 @@
         '</div>';
     } else if (o.status === '확인') {
       actions = '<div class="admin-actions">' +
-        (o.shipMethod === '직접'
-          ? '<button type="button" class="primary" data-act="ship">배송 완료 · 거래처 알림</button>'
+        // 송장번호는 택배만 — 직접·퀵·고속버스는 송장이 없다
+        (o.shipMethod !== '택배'
+          ? '<button type="button" class="primary" data-act="ship">' +
+            esc(o.shipMethod) + ' 완료 · 거래처 알림</button>'
           : '<div class="row"><div><label>송장번호 (' + esc('로젠택배') + ')</label>' +
             '<input type="tel" inputmode="numeric" data-field="trackingNo" placeholder="숫자만 입력"></div></div>' +
             '<button type="button" class="primary" data-act="ship">발송완료 · 거래처 알림</button>') +

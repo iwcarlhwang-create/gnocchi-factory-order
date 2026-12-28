@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#4f5938">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="뇨끼 발주">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>뇨끼팩토리 발주</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <div class="topbar-inner">
+      <div class="brand">뇨끼팩토리 발주</div>
+      <div class="who">
+        <span class="who-name" id="who-name"></span>
+        <button type="button" class="link-btn" id="logout-btn">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 로그인 -->
+    <section class="login" id="view-login" hidden>
+      <h1>뇨끼팩토리</h1>
+      <p class="sub">거래처 발주</p>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-id">아이디</label>
+          <input type="text" id="login-id" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="login-pw">비밀번호</label>
+          <input type="password" id="login-pw" autocomplete="current-password" required>
+        </div>
+        <div class="form-error" id="login-error" hidden></div>
+        <button type="submit" class="primary" id="login-btn">로그인</button>
+      </form>
+      <p class="login-help" id="login-help" hidden>
+        아이디·비밀번호 문의: <a id="kakao-chat" href="#" target="_blank" rel="noopener">카카오톡 채팅</a>
+      </p>
+    </section>
+
+    <!-- 거래처 -->
+    <section id="view-partner" hidden>
+      <div class="install-tip" id="install-tip" hidden>
+        <span id="install-text"></span>
+        <button type="button" id="install-btn" hidden>설치</button>
+        <button type="button" class="close" id="install-close" aria-label="닫기">✕</button>
+      </div>
+      <nav class="tabs" id="partner-tabs">
+        <button type="button" data-tab="order" class="active">주문하기</button>
+        <button type="button" data-tab="history">주문내역</button>
+      </nav>
+
+      <div id="tab-order">
+        <div id="catalog"><div class="loading">품목을 불러오는 중…</div></div>
+        <div id="order-extra" hidden>
+          <div class="field">
+            <label for="desired-date">희망 수령일 <span class="hint">(선택)</span></label>
+            <input type="date" id="desired-date">
+          </div>
+          <div class="field">
+            <label for="order-note">요청사항 <span class="hint">(선택)</span></label>
+            <textarea id="order-note" rows="3" maxlength="500"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-history" hidden>
+        <div class="toolbar"><button type="button" class="refresh-btn" id="history-refresh">↻ 새로고침</button></div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- 관리자 -->
+    <section id="view-admin" hidden>
+      <nav class="tabs" id="admin-tabs">
+        <button type="button" data-status="접수" class="active">접수<span class="tab-count" data-count="접수">0</span></button>
+        <button type="button" data-status="확인">확인<span class="tab-count" data-count="확인">0</span></button>
+        <button type="button" data-status="발송완료">발송완료</button>
+      </nav>
+      <div class="toolbar"><button type="button" class="refresh-btn" id="admin-refresh">↻ 새로고침</button></div>
+      <div id="admin-list"></div>
+    </section>
+  </main>
+
+  <!-- 하단 주문 바 (거래처 · 주문하기 탭) -->
+  <div class="order-bar" id="order-bar" hidden>
+    <div class="order-bar-inner">
+      <div class="order-sum">
+        <div class="count" id="sum-count">품목을 선택해주세요</div>
+        <div class="total" id="sum-total">0원</div>
+      </div>
+      <button type="button" class="primary" id="review-btn" disabled>주문 확인</button>
+    </div>
+  </div>
+
+  <!-- 주문 확인 / 완료 -->
+  <div class="sheet-backdrop" id="review" hidden>
+    <div class="sheet">
+      <div id="review-step">
+        <h2>주문 내용 확인</h2>
+        <div id="review-body"></div>
+        <div class="form-error" id="order-error" hidden></div>
+        <div class="sheet-actions">
+          <button type="button" class="ghost" id="review-cancel">수정</button>
+          <button type="button" class="primary" id="submit-btn">주문하기</button>
+        </div>
+      </div>
+      <div id="done-step" class="done" hidden>
+        <div class="check">✓</div>
+        <h2>주문이 접수되었습니다</h2>
+        <p>주문번호 <strong id="done-no"></strong></p>
+        <p id="done-at"></p>
+        <div class="deposit" id="done-deposit" hidden>
+          <div class="deposit-head">입금 후 발송됩니다</div>
+          <dl>
+            <div><dt>입금 금액</dt><dd id="done-amount"></dd></div>
+            <div><dt>입금 계좌</dt><dd id="done-bank"></dd></div>
+            <div><dt>입금자명</dt><dd id="done-depositor"></dd></div>
+          </dl>
+          <p class="deposit-hint">입금이 확인되면 문자로 알려드립니다. 주문내역에서도 다시 볼 수 있어요.</p>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="primary" id="done-btn">주문내역 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
